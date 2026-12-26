@@ -1,0 +1,1624 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#12122a">
+<title>八一班 · 成绩与班级工具</title>
+<style>
+:root{
+  --ink:#fff;--ink2:rgba(255,255,255,.82);--ink3:rgba(255,255,255,.62);
+  --line:rgba(255,255,255,.14);--line2:rgba(255,255,255,.24);--field:rgba(255,255,255,.08);
+  --blue:#8ecbff;--gold:#ffd77a;--green:#81e6d9;--pink:#f5a8ff;--amber:#ffbe76;--violet:#b9a7ff;
+  --danger:#ff8a8a;--r-lg:22px;--r-md:14px;--max:440px;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:#151528;overscroll-behavior:none}
+body{
+  position:fixed;inset:0;color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;
+}
+button,input{font:inherit;color:inherit;outline:none;-webkit-appearance:none;appearance:none}
+button{border:none;background:none;cursor:pointer;transition:transform .16s cubic-bezier(.22,1,.36,1),background .22s,opacity .2s}
+button:active{transform:scale(.96)}
+button[disabled]{opacity:.5;pointer-events:none}
+:focus-visible{outline:2px solid rgba(129,230,217,.7);outline-offset:2px}
+
+#bg-video,#bg-fallback{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
+#bg-video{z-index:-3;opacity:0;transition:opacity .6s ease}
+#bg-fallback{z-index:-4;background:#151528;display:block}
+.bg-overlay{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  background:
+    radial-gradient(circle at 50% 16%,rgba(140,190,255,.08),transparent 55%),
+    radial-gradient(circle at 50% 50%,rgba(0,0,0,.2),rgba(8,10,26,.62));
+}
+.glass{
+  position:relative;
+  background:linear-gradient(145deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
+  backdrop-filter:blur(18px) saturate(160%);
+  -webkit-backdrop-filter:blur(18px) saturate(160%);
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 14px 42px rgba(8,12,36,.42),inset 0 1px 0 rgba(255,255,255,.38);
+}
+.glass::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;
+  background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 36%);
+  pointer-events:none;opacity:.55;
+}
+
+.topbar{
+  position:fixed;top:env(safe-area-inset-top,0px);left:0;width:100%;
+  z-index:80;padding:8px 16px 0;pointer-events:none;
+}
+.topbar-inner{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  max-width:var(--max);margin:0 auto;pointer-events:auto;
+}
+.user-chip{
+  display:flex;align-items:center;gap:6px;font-size:12.5px;
+  padding:5px 11px;border-radius:999px;background:rgba(0,0,0,.24);
+  border:1px solid var(--line2);white-space:nowrap;
+  text-shadow:0 1px 6px rgba(0,0,0,.4);
+}
+.user-chip .dot{
+  width:7px;height:7px;border-radius:50%;background:var(--green);
+  box-shadow:0 0 8px var(--green);
+}
+.online-chip{
+  display:flex;align-items:center;gap:5px;font-size:12px;
+  padding:5px 10px;border-radius:999px;background:rgba(0,0,0,.24);
+  border:1px solid var(--line2);white-space:nowrap;
+}
+.online-chip b{color:var(--green);font-weight:600}
+.icon-btn{
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
+  background:rgba(0,0,0,.24);border:1px solid var(--line2);
+}
+
+.bottom-quote{
+  position:fixed;left:calc(92px + env(safe-area-inset-left,0px));right:16px;
+  bottom:calc(26px + env(safe-area-inset-bottom,0px));z-index:998;
+  display:flex;align-items:flex-start;gap:8px;
+  font-size:12.5px;line-height:1.55;color:rgba(255,255,255,.86);font-style:italic;
+  text-shadow:0 1px 8px rgba(0,0,0,.65);pointer-events:none;
+}
+.bottom-quote .tag{
+  font-size:11px;font-style:normal;color:var(--green);
+  border:1px solid rgba(129,230,217,.42);border-radius:999px;
+  padding:1px 8px;flex:none;background:rgba(0,0,0,.28);
+}
+#bottom-quote-text{flex:1;min-width:0;word-break:break-word}
+
+.page{
+  position:fixed;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none;
+  overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;
+  overscroll-behavior:contain;padding:14px 18px 110px;z-index:1;
+  padding-top:calc(14px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(110px + env(safe-area-inset-bottom,0px));
+}
+.page.active{visibility:visible;pointer-events:auto;z-index:2}
+#login-page{display:none}
+#login-page.active{
+  display:flex;align-items:center;justify-content:center;
+  padding-top:calc(20px + env(safe-area-inset-top,0px));
+  padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));
+}
+.wrap{width:100%;max-width:var(--max);margin:0 auto}
+
+.login-box{width:100%;max-width:350px;padding:34px 26px;border-radius:24px;text-align:center}
+.login-box h1{
+  font-size:24px;font-weight:600;letter-spacing:2px;
+  background:linear-gradient(90deg,#fff,#b9e8ff 60%,var(--green));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.subtitle{font-size:13px;color:var(--ink3);margin:6px 0 18px}
+.login-quote{font-size:12px;color:var(--ink2);font-style:italic;margin-bottom:22px;min-height:18px}
+.input-group{margin-bottom:16px;text-align:left}
+.input-group label{display:block;font-size:13px;color:var(--ink2);margin-bottom:8px}
+.input,.input-group input{
+  width:100%;padding:13px 15px;border:1px solid var(--line2);border-radius:13px;
+  background:var(--field);font-size:15px;
+  transition:border-color .22s,background .22s,box-shadow .22s;
+}
+.input::placeholder,.input-group input::placeholder{color:rgba(255,255,255,.42)}
+.input:focus,.input-group input:focus{
+  border-color:rgba(129,230,217,.78);background:rgba(255,255,255,.14);
+  box-shadow:0 0 0 3px rgba(129,230,217,.14);
+}
+.pwd-wrap{position:relative}
+.pwd-wrap input{padding-right:48px}
+.pwd-toggle{
+  position:absolute;right:6px;top:50%;transform:translateY(-50%);
+  width:40px;height:40px;border-radius:10px;display:grid;place-items:center;
+  color:rgba(255,255,255,.64);
+}
+.login-btn{
+  width:100%;padding:14px;margin-top:8px;border-radius:13px;min-height:48px;
+  background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.15));
+  border:1px solid rgba(255,255,255,.34);font-size:16px;font-weight:500;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.26);
+}
+.login-btn:active{background:rgba(255,255,255,.3)}
+.link-btn{
+  margin-top:12px;font-size:13px;color:var(--green);
+  text-decoration:underline;text-underline-offset:3px;
+}
+.error-msg{
+  color:var(--danger);font-size:13px;margin-top:10px;
+  display:none;align-items:center;justify-content:center;gap:6px;
+}
+.error-msg.show{display:flex}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(3px)}}
+.error-msg.shake{animation:shake .34s ease}
+.login-tip{font-size:12px;color:var(--ink3);margin-top:14px;line-height:1.6}
+.caps-hint{display:none;font-size:12px;color:var(--amber);margin-top:6px}
+.caps-hint.show{display:block}
+
+.home-hero{text-align:center;padding:26px 0 8px}
+.home-hero h1{font-size:clamp(24px,6vw,28px);font-weight:600;letter-spacing:3px;text-shadow:0 3px 16px rgba(0,0,0,.5)}
+.home-hero .user-info{font-size:13.5px;color:var(--ink2);margin-top:6px}
+
+.home-summary{
+  margin:14px auto 16px;padding:12px 14px;border-radius:16px;
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center;
+  font-size:12px;color:var(--ink3);
+}
+.home-summary .sum-cell b{
+  display:block;font-size:17px;color:#fff;margin-top:2px;
+  font-variant-numeric:tabular-nums;
+}
+.sum-today{
+  grid-column:1 / -1;border-top:1px solid rgba(255,255,255,.12);
+  padding-top:8px;display:flex;align-items:center;gap:8px;text-align:left;
+}
+.sum-today .sum-label{flex:none;font-size:12px;color:var(--ink3)}
+.today-list{
+  flex:1;display:flex;gap:5px;overflow-x:auto;white-space:nowrap;
+  scrollbar-width:none;-ms-overflow-style:none;padding:2px 0;
+}
+.today-list::-webkit-scrollbar{display:none}
+.today-chip{
+  flex:none;padding:2px 7px;border-radius:999px;
+  background:rgba(129,230,217,.16);border:1px solid rgba(129,230,217,.32);
+  color:#c9fff7;font-size:11.5px;line-height:1.45;
+}
+
+.home-quote{text-align:center;font-size:12.5px;color:var(--ink3);font-style:italic;margin:0 auto 16px;max-width:320px;line-height:1.5}
+.menu-list{display:flex;flex-direction:column;gap:12px}
+.menu-btn{
+  display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:18px;
+  text-align:left;color:#fff;min-height:64px;
+}
+.menu-btn:active{transform:scale(.97)}
+.menu-btn .icon{
+  width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+  flex:none;font-size:20px;background:rgba(255,255,255,.14);
+}
+.menu-btn .text{flex:1;min-width:0;font-size:16px;font-weight:500}
+.menu-btn .text small{display:block;font-size:12px;color:var(--ink3);margin-top:2px;font-weight:400}
+.menu-btn .arrow{color:rgba(255,255,255,.5);font-size:18px}
+.menu-btn.c1 .icon{background:rgba(110,180,255,.2);color:var(--blue)}
+.menu-btn.c2 .icon{background:rgba(255,200,90,.18);color:var(--gold)}
+.menu-btn.c3 .icon{background:rgba(129,230,217,.18);color:var(--green)}
+.menu-btn.c4 .icon{background:rgba(245,168,255,.17);color:var(--pink)}
+.menu-btn.c5 .icon{background:rgba(255,190,118,.18);color:var(--amber)}
+.menu-btn.c6 .icon{background:rgba(185,167,255,.2);color:var(--violet)}
+.menu-btn.c7 .icon{background:rgba(255,138,138,.18);color:var(--danger)}
+.menu-btn.c8 .icon{background:rgba(255,215,122,.18);color:var(--gold)}
+.logout-btn{
+  display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  margin-top:22px;padding:13px;border-radius:13px;min-height:46px;
+  background:rgba(255,107,107,.18);border:1px solid rgba(255,107,107,.32);
+  color:var(--danger);font-size:14px;
+}
+
+.content-header{display:flex;align-items:center;gap:12px;margin-bottom:18px;padding-top:24px}
+.back-btn{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:10px 14px;
+  border-radius:12px;background:rgba(255,255,255,.14);border:1px solid var(--line2);
+  font-size:14px;flex:none;
+}
+.content-header h2{font-size:20px;font-weight:600}
+.content-header .sub{font-size:12.5px;color:var(--ink3)}
+.content-box{padding:20px;border-radius:var(--r-lg)}
+
+table.grid{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+table.grid th,table.grid td{padding:11px 8px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+table.grid th{font-size:12.5px;color:var(--ink2);font-weight:500;background:rgba(255,255,255,.06)}
+table.grid tr:last-child td{border-bottom:none}
+table.grid td:first-child,table.grid th:first-child{text-align:left}
+.total-row td{background:rgba(255,215,122,.1);color:#ffe08a;font-weight:600;border-top:1px solid rgba(255,215,122,.24)}
+.grade-result{display:none;margin-top:18px}
+.grade-input-group{margin-bottom:14px}
+
+.tip{text-align:center;font-size:13px;color:var(--ink3);margin-top:16px;line-height:1.6}
+.rank-list{list-style:none}
+.rank-item{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;border-radius:14px;background:rgba(255,255,255,.07)}
+.rank-num{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:14px;font-weight:600;background:rgba(255,255,255,.14)}
+.rank-item:nth-child(1) .rank-num{background:rgba(255,215,0,.3);color:#ffd700}
+.rank-item:nth-child(2) .rank-num{background:rgba(192,192,192,.3);color:#d8d8d8}
+.rank-item:nth-child(3) .rank-num{background:rgba(205,127,50,.32);color:#e29a5c}
+.rank-name{flex:1;font-size:15px;min-width:0}
+.rank-name small{font-size:11px;color:var(--ink3)}
+.rank-score{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.rank-item.me{background:linear-gradient(135deg,rgba(129,230,217,.16),rgba(255,255,255,.1));border:1px solid rgba(129,230,217,.36)}
+
+table.schedule{width:100%;border-collapse:collapse}
+table.schedule th,table.schedule td{padding:9px 6px;text-align:center;font-size:13px;border:1px solid rgba(255,255,255,.1)}
+table.schedule thead th{background:rgba(255,255,255,.1);font-weight:500}
+table.schedule tbody td{background:rgba(255,255,255,.045)}
+table.schedule tbody tr:nth-child(even) td{background:rgba(255,255,255,.07)}
+table.schedule .col-today{background:rgba(129,230,217,.16)!important;color:#d6fff7;font-weight:600}
+table.schedule thead .col-today{background:rgba(129,230,217,.28)!important}
+table.schedule td.period{color:var(--ink3);font-size:12px;background:transparent!important;border-left:none}
+.weather-info{text-align:center;font-size:13px;color:var(--green);margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid rgba(255,255,255,.1)}
+
+.message-input,.translate-input{display:flex;gap:8px;margin-bottom:12px}
+.message-input input,.translate-input input{flex:1;min-width:0}
+.message-input button,.translate-input button{
+  padding:0 16px;border-radius:13px;min-height:46px;flex:none;
+  background:rgba(129,230,217,.2);border:1px solid rgba(129,230,217,.36);
+  color:#bff6ee;font-size:14px;
+}
+.message-list{display:flex;flex-direction:column;gap:10px;max-height:300px;overflow-y:auto;overscroll-behavior:contain}
+.message-item{padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.08)}
+.msg-header{display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;font-size:12px;color:var(--ink3)}
+.msg-content{font-size:14px;line-height:1.55;word-break:break-word}
+.message-item.fixed{opacity:.82;border-style:dashed}
+.message-item .del{margin-left:auto;width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:rgba(255,255,255,.45)}
+.translate-box{margin-top:18px;padding-top:18px;border-top:1px solid rgba(255,255,255,.1)}
+.translate-title{font-size:13px;color:var(--ink2);margin-bottom:10px}
+.translate-result{font-size:14px;color:var(--green);min-height:20px;word-break:break-word}
+
+.pm-layout{display:flex;flex-direction:column;gap:12px}
+.pm-users{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.pm-user{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  min-width:64px;padding:8px 10px;border-radius:14px;
+  background:rgba(255,255,255,.07);border:1px solid var(--line2);
+  font-size:12px;color:var(--ink2);
+}
+.pm-user.active{border-color:rgba(129,230,217,.5);background:rgba(129,230,217,.14);color:#fff}
+.pm-avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.14);font-size:14px;font-weight:600}
+.pm-user .on{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green)}
+.pm-chat{display:flex;flex-direction:column;gap:8px;min-height:180px;max-height:280px;overflow-y:auto;padding:6px;border-radius:14px;background:rgba(0,0,0,.18)}
+.pm-bubble{max-width:82%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45}
+.pm-bubble.me{margin-left:auto;background:rgba(129,230,217,.22);border:1px solid rgba(129,230,217,.36)}
+.pm-bubble.other{margin-right:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16)}
+.pm-time{font-size:10.5px;color:var(--ink3);margin-top:3px}
+.pm-input{display:flex;gap:8px}
+.pm-input input{flex:1;min-width:0}
+.pm-input button{padding:0 16px;border-radius:13px;background:rgba(129,230,217,.22);border:1px solid rgba(129,230,217,.4);color:#bff6ee}
+
+.chat-log{display:flex;flex-direction:column;gap:8px;max-height:320px;min-height:200px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:12px}
+.bubble{max-width:86%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;word-break:break-word}
+.bubble .who{font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px}
+.bubble.mine{margin-left:auto;background:linear-gradient(135deg,rgba(129,230,217,.26),rgba(90,160,255,.2));border:1px solid rgba(129,230,217,.36);border-bottom-right-radius:6px}
+.bubble.bot{margin-right:auto;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-bottom-left-radius:6px}
+.bubble.sys{margin:0 auto;max-width:94%;text-align:center;color:var(--ink3);font-size:12px}
+.composer{display:flex;gap:6px;align-items:center;padding:5px;border-radius:999px;background:rgba(255,255,255,.09);border:1px solid var(--line2)}
+.composer input{flex:1;border:none;background:transparent;padding:8px 12px}
+.composer button{padding:9px 16px;border-radius:999px;background:rgba(129,230,217,.28);border:1px solid rgba(129,230,217,.42)}
+
+.music-search{display:flex;gap:8px;margin-bottom:14px}
+.music-search input{flex:1;min-width:0}
+.music-search button{padding:0 16px;border-radius:13px;min-height:46px;flex:none;background:rgba(255,215,122,.2);border:1px solid rgba(255,215,122,.4);color:#ffe08a;font-size:14px}
+.music-list{display:flex;flex-direction:column;gap:10px;max-height:320px;overflow-y:auto;overscroll-behavior:contain;margin-bottom:16px}
+.music-item{
+  display:flex;align-items:center;gap:10px;padding:10px;border-radius:14px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);
+}
+.music-cover{
+  width:46px;height:46px;border-radius:10px;overflow:hidden;flex:none;
+  background:rgba(255,255,255,.08);position:relative;display:grid;place-items:center;
+}
+.music-cover img{width:100%;height:100%;object-fit:cover;display:block;position:relative;z-index:1}
+.music-cover .cover-fb{
+  position:absolute;inset:0;display:grid;place-items:center;font-size:20px;
+  color:var(--green);z-index:0;
+}
+.music-info{flex:1;min-width:0}
+.music-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.music-artist{font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.music-play{
+  width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;
+  background:rgba(129,230,217,.22);border:1px solid rgba(129,230,217,.4);color:var(--green);
+}
+.music-play.playing{background:rgba(255,107,107,.22);border-color:rgba(255,107,107,.4);color:var(--danger)}
+
+.audio-item{
+  display:flex;align-items:center;gap:14px;padding:14px;margin-bottom:12px;
+  border-radius:16px;background:rgba(255,255,255,.07);border:1px solid var(--line2);
+  cursor:pointer;user-select:none;min-height:64px;
+}
+.audio-icon{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:20px;background:rgba(129,230,217,.18);border:1px solid rgba(129,230,217,.34);color:var(--green)}
+.audio-info{flex:1;min-width:0}
+.audio-name{font-size:15.5px;font-weight:500}
+.audio-status{font-size:12px;color:var(--ink3);margin-top:2px}
+.audio-item .eq{display:flex;align-items:flex-end;gap:2px;height:16px}
+.audio-item .eq span{width:3px;height:4px;background:var(--green);border-radius:2px}
+.audio-item.playing .eq span{animation:eq .7s ease-in-out infinite alternate}
+@keyframes eq{to{height:18px}}
+.audio-item .ind{width:34px;height:34px;border-radius:50%;flex:none;display:grid;place-items:center;background:rgba(255,255,255,.1);border:1px solid var(--line2)}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(30px + env(safe-area-inset-bottom,0px));
+  transform:translate(-50%,12px);z-index:1100;padding:10px 16px;border-radius:999px;
+  background:rgba(12,14,32,.9);border:1px solid var(--line2);font-size:13px;
+  opacity:0;pointer-events:none;transition:.24s;max-width:calc(100vw - 32px);
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:22px;background:rgba(6,8,22,.6);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:.22s}
+.modal.show{opacity:1;pointer-events:auto}
+.modal-card{width:100%;max-width:340px;padding:20px;border-radius:22px;transform:translateY(10px) scale(.97);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.modal.show .modal-card{transform:none}
+.modal-card h3{font-size:16px;margin-bottom:8px}
+.modal-card p{font-size:13.5px;color:var(--ink2);line-height:1.6}
+.modal-actions{display:flex;gap:10px;margin-top:18px}
+.modal-actions .btn{flex:1;min-height:44px;border-radius:12px;padding:10px}
+.btn{background:rgba(255,255,255,.12);border:1px solid var(--line2);font-size:14px}
+.btn-danger{background:rgba(255,107,107,.18);border-color:rgba(255,107,107,.34);color:var(--danger)}
+
+.corner-wrap{position:fixed;bottom:calc(24px + env(safe-area-inset-bottom,0px));left:calc(24px + env(safe-area-inset-left,0px));z-index:999;width:56px;height:56px}
+.corner-btn,.corner-sub-btn{
+  position:absolute;padding:0;border-radius:50%;display:grid;place-items:center;
+  overflow:hidden;touch-action:none;background:transparent;isolation:isolate;
+  transition:transform .15s cubic-bezier(.34,1.56,.64,1),opacity .28s;
+}
+.corner-btn{bottom:0;left:0;width:56px;height:56px;z-index:2}
+.corner-sub-btn{
+  bottom:0;left:6px;width:44px;height:44px;z-index:1;opacity:0;transform:scale(.2);
+  pointer-events:none;transition:transform .45s cubic-bezier(.34,1.56,.64,1),opacity .28s;
+}
+.corner-btn img,.corner-sub-btn img{position:relative;z-index:2;width:100%;height:100%;object-fit:cover;border-radius:50%;pointer-events:none}
+.corner-btn::before,.corner-sub-btn::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:
+    radial-gradient(circle at 32% 26%,rgba(255,255,255,.45),transparent 40%),
+    radial-gradient(circle at 70% 78%,rgba(255,255,255,.16),transparent 46%);
+  box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.55),inset 0 1px 2px rgba(255,255,255,.65),0 6px 20px rgba(0,0,0,.32);
+  pointer-events:none;z-index:3;
+}
+.corner-btn.dragging::before,.corner-sub-btn.dragging::before{
+  box-shadow:inset 0 0 0 1.6px rgba(255,255,255,.85),0 0 18px rgba(129,230,217,.25),0 10px 28px rgba(0,0,0,.42);
+}
+.corner-wrap.open .corner-sub-btn{opacity:1;transform:translateY(-62px) scale(1);pointer-events:auto}
+.corner-btn.no-img img,.corner-sub-btn.no-img img{display:none}
+.corner-btn.no-img::before{content:"✦";display:grid;place-items:center;font-size:22px;background:rgba(255,255,255,.1)}
+.corner-sub-btn.no-img::before{content:"🎞";display:grid;place-items:center;font-size:18px;background:rgba(255,255,255,.1)}
+
+.corner-tip{
+  position:fixed;bottom:calc(92px + env(safe-area-inset-bottom,0px));
+  left:calc(24px + env(safe-area-inset-left,0px));
+  padding:8px 14px;border-radius:20px;background:rgba(0,0,0,.7);
+  color:#fff;font-size:13px;border:1px solid var(--line2);z-index:1000;
+  opacity:0;transform:translateY(6px);transition:.25s;pointer-events:none;
+  white-space:nowrap;max-width:calc(100vw - 48px);overflow:hidden;text-overflow:ellipsis;
+}
+.corner-tip.show{opacity:1;transform:none}
+
+.loading-dots{display:inline-flex;gap:4px;align-items:center;vertical-align:middle}
+.loading-dots i{width:5px;height:5px;border-radius:50%;background:var(--green);animation:pulse 1s infinite}
+.loading-dots i:nth-child(2){animation-delay:.15s}
+.loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes pulse{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1.1)}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+}
+</style>
+</head>
+<body>
+
+<video id="bg-video" autoplay muted loop playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" preload="auto" crossorigin="anonymous">
+  <source src="kgm.mp4" type="video/mp4">
+</video>
+<img id="bg-fallback" src="https://img.cdn1.vip/i/6b1e548de5c02_1797149837.webp" alt="">
+<div class="bg-overlay"></div>
+
+<header id="topbar" class="topbar" hidden>
+  <div class="topbar-inner">
+    <span class="online-chip">在线 <b id="online-count">0</b></span>
+    <span class="user-chip"><span class="dot"></span><span id="chip-name">同学</span></span>
+    <button class="icon-btn" id="btn-quote" aria-label="换一条一言">↻</button>
+  </div>
+</header>
+
+<div id="login-page" class="page active">
+  <form class="login-box glass" id="login-form" autocomplete="off">
+    <h1>八一班</h1>
+    <p class="subtitle">成绩与班级工具</p>
+    <p class="login-quote" id="login-quote">正在获取今日一言…</p>
+    <div class="input-group">
+      <label for="login-username">学号</label>
+      <input id="login-username" placeholder="请输入 3 位学号" maxlength="10" inputmode="numeric" autocomplete="username">
+    </div>
+    <div class="input-group">
+      <label for="login-password">密码</label>
+      <div class="pwd-wrap">
+        <input id="login-password" type="password" placeholder="请输入密码" maxlength="20" autocomplete="current-password">
+        <button type="button" class="pwd-toggle" id="btn-pwd" aria-label="显示或隐藏密码">👁</button>
+      </div>
+      <p class="caps-hint" id="caps-hint">大写锁定已开启</p>
+    </div>
+    <button class="login-btn" type="submit">登 录</button>
+    <p class="error-msg" id="login-error" role="alert"><span id="login-error-text"></span></p>
+    <button type="button" class="link-btn" id="btn-register">没有账号？注册一个</button>
+    <p class="login-tip">本系统为班级内部查询/娱乐使用，请勿填写真实隐私。</p>
+  </form>
+</div>
+
+<div id="home-page" class="page">
+  <div class="wrap">
+    <div class="home-hero">
+      <h1>八一班成绩查询</h1>
+      <p class="user-info" id="user-info">欢迎，同学</p>
+    </div>
+    <div class="home-summary glass">
+      <div class="sum-cell">总分<b id="home-total">-</b></div>
+      <div class="sum-cell">排名<b id="home-rank">-</b></div>
+      <div class="sum-today">
+        <span class="sum-label">今日课</span>
+        <div class="today-list" id="home-today-list"></div>
+      </div>
+    </div>
+    <p class="home-quote" id="home-quote"></p>
+    <div class="menu-list">
+      <button class="menu-btn glass c1" onclick="showPage('grade-page'); clearGradeAndShow();">
+        <span class="icon">📊</span>
+        <span class="text">成绩查询<small>查看自己的考试成绩</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c2" onclick="showPage('rank-page'); loadRank();">
+        <span class="icon">🏆</span>
+        <span class="text">班级排名<small>查看全班成绩排名</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c3" onclick="showPage('schedule-page'); loadWeather(); markToday();">
+        <span class="icon">📅</span>
+        <span class="text">课程表<small>查看本周课程安排</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c4" onclick="showPage('message-page');">
+        <span class="icon">💬</span>
+        <span class="text">留言墙<small>同学之间留言交流</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c7" onclick="showPage('pm-page');">
+        <span class="icon">✉️</span>
+        <span class="text">私信<small>和同学单独聊天</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c5" onclick="showPage('poetry-page')">
+        <span class="icon">📖</span>
+        <span class="text">古诗文查询<small>查诗人、看名句</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c6" onclick="showPage('ai-page')">
+        <span class="icon">🤖</span>
+        <span class="text">AI 轻量对话<small>和 AI 聊聊天</small></span>
+        <span class="arrow">›</span>
+      </button>
+      <button class="menu-btn glass c8" onclick="showPage('mystery-audio-page')">
+        <span class="icon">🎵</span>
+        <span class="text">音乐与音频<small>在线搜歌 + 本地彩蛋</small></span>
+        <span class="arrow">›</span>
+      </button>
+    </div>
+    <button class="logout-btn" onclick="logout()">退出登录</button>
+  </div>
+</div>
+
+<div id="grade-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>成绩查询</h2><p class="sub">默认查自己，输入 3 位学号可查同学</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="grade-input-group">
+        <input class="input" id="grade-search" placeholder="输入学号，留空查自己" maxlength="3" inputmode="numeric">
+      </div>
+      <button class="login-btn" onclick="searchGrade()">查询</button>
+      <div class="grade-result" id="grade-result">
+        <table class="grid">
+          <thead><tr><th>科目</th><th>成绩</th></tr></thead>
+          <tbody id="grade-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="rank-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>班级排名</h2><p class="sub">按总分排序，同分并列</p></div>
+    </div>
+    <button class="login-btn" style="margin-bottom:16px" onclick="showPage('bili-page'); loadBiliRank();">📺 B站热榜 · 第二页</button>
+    <div class="content-box glass">
+      <ul class="rank-list" id="rank-list"></ul>
+    </div>
+  </div>
+</div>
+
+<div id="bili-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('rank-page'); loadRank();">← 返回排名</button>
+      <div><h2>B站热榜</h2><p class="sub">点击卡片跳转 B 站</p></div>
+    </div>
+    <div class="content-box glass">
+      <div id="bili-list"><p class="tip">正在加载 B 站排行榜…</p></div>
+    </div>
+  </div>
+</div>
+
+<div id="schedule-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>课程表</h2><p class="sub">本周课程安排</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="weather-info" id="weather-info">正在获取天气...</div>
+      <div style="overflow-x:auto">
+        <table class="schedule">
+          <thead>
+            <tr><th>节次</th><th data-day="1">周一</th><th data-day="2">周二</th><th data-day="3">周三</th><th data-day="4">周四</th><th data-day="5">周五</th></tr>
+          </thead>
+          <tbody id="schedule-body"></tbody>
+        </table>
+      </div>
+      <p class="tip">还在完善中～（课后服务暂不支持）</p>
+    </div>
+  </div>
+</div>
+
+<div id="message-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>留言墙</h2><p class="sub">全班可见，最多保留 50 条</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="message-input">
+        <input class="input" id="msg-input" placeholder="说点什么吧…" maxlength="100">
+        <button onclick="sendMessage()">发送</button>
+      </div>
+      <div class="message-list" id="message-list"></div>
+      <div class="translate-box">
+        <div class="translate-title">📚 学习小助手（中译英）</div>
+        <div class="translate-input">
+          <input class="input" id="translate-input" placeholder="输入中文，查看英文翻译" maxlength="50">
+          <button onclick="doTranslate()">翻译</button>
+        </div>
+        <div class="translate-result" id="translate-result"></div>
+      </div>
+      <p class="tip">留言功能还在完善，点击自己的留言可删除</p>
+      <div style="text-align:right;margin-top:14px">
+        <button class="btn" style="padding:10px 16px;border-radius:999px" onclick="showPage('mystery-audio-page')">🎧 音乐与音频 · 第二页</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="pm-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>私信</h2><p class="sub">仅显示你相关的私信（演示版）</p></div>
+    </div>
+    <div class="content-box glass pm-layout">
+      <div class="pm-users" id="pm-users"></div>
+      <div class="pm-chat" id="pm-chat">
+        <p class="tip">选择一位在线同学开始聊天</p>
+      </div>
+      <div class="pm-input">
+        <input class="input" id="pm-input" placeholder="输入私信内容…" maxlength="200">
+        <button onclick="sendPM()">发送</button>
+      </div>
+      <p class="tip">演示版：私信存于公开 Worker 内存，请勿发敏感内容。</p>
+    </div>
+  </div>
+</div>
+
+<div id="poetry-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>古诗文查询</h2><p class="sub">按诗人姓名检索</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="translate-input">
+        <input class="input" id="poet-input" placeholder="如：李白、杜甫" maxlength="10">
+        <button onclick="searchPoetry()">查询</button>
+      </div>
+      <div class="translate-result" id="poet-result" style="max-height:400px;overflow:auto;margin-top:14px;line-height:1.7"></div>
+    </div>
+  </div>
+</div>
+
+<div id="ai-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('home-page')">← 返回</button>
+      <div><h2>AI 轻量对话</h2><p class="sub">角色：小鸟游星野</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="chat-log" id="ai-chat-list">
+        <div class="bubble sys">呜嘿~ 我是星野大叔，这次换了新脑子哦～</div>
+      </div>
+      <div class="composer">
+        <input id="ai-input" placeholder="输入你想说的话…" maxlength="120">
+        <button onclick="sendAIMessage()">发送</button>
+      </div>
+      <p class="tip">Ciallo～(∠・ω< )⌒★</p>
+    </div>
+  </div>
+</div>
+
+<div id="mystery-audio-page" class="page">
+  <div class="wrap">
+    <div class="content-header">
+      <button class="back-btn" onclick="showPage('message-page')">← 返回留言墙</button>
+      <div><h2>音乐与音频</h2><p class="sub">在线搜歌 + 本地彩蛋</p></div>
+    </div>
+    <div class="content-box glass">
+      <div class="music-search">
+        <input class="input" id="music-input" placeholder="搜歌名/歌手，如：晴天" maxlength="30">
+        <button onclick="searchMusic()">搜索</button>
+      </div>
+      <div class="music-list" id="music-list">
+        <p class="tip">输入关键词，搜 QQ 音乐</p>
+      </div>
+      <p class="tip" style="margin-bottom:8px">本地彩蛋音频</p>
+      <div id="audio-panel"></div>
+      <p class="tip">✨ 每个声音背后都藏着一段故事 ✨<br>悼念🌹</p>
+    </div>
+  </div>
+</div>
+
+<div class="bottom-quote" id="bottom-quote">
+  <span class="tag">今日一言</span>
+  <span id="bottom-quote-text">正在获取今日一言…</span>
+</div>
+
+<div class="corner-wrap" id="cornerWrap">
+  <button class="corner-sub-btn" id="subBtn" aria-label="切换背景视频">
+    <img src="sub-icon.png" alt="" onerror="this.style.display='none';this.parentElement.classList.add('no-img')">
+  </button>
+  <button class="corner-btn" id="cornerBtn" aria-label="彩蛋按钮">
+    <img src="icon.png" alt="" onerror="this.style.display='none';this.parentElement.classList.add('no-img')">
+  </button>
+</div>
+<div class="corner-tip" id="cornerTip"></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card glass">
+    <h3 id="modal-title">确认操作</h3>
+    <p id="modal-text"></p>
+    <div class="modal-actions">
+      <button class="btn" id="modal-cancel">取消</button>
+      <button class="btn btn-danger" id="modal-ok">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = 'https://b-api.3917874517.workers.dev';
+const USERS = {'001':'ODg4ODg4','002':'ODg4ODg4','003':'ODg4ODg4','004':'ODg4ODg4','005':'ODg4ODg4','006':'ODg4ODg4','007':'ODg4ODg4','008':'MTIzNDU2'};
+const NAMES = {'001':'吕炜','002':'邹永强','003':'谢琪','004':'万金玉','005':'徐明卿','006':'欧阳昊','007':'周昊洋','008':'钟灵香'};
+const SUBJECTS = { chinese:'语文', math:'数学', english:'英语', physics:'物理', politics:'道法', history:'历史', biology:'生物' };
+const KEYS = Object.keys(SUBJECTS);
+const GRADES = {
+  '001':{chinese:88,math:95,english:92,physics:85,politics:90,history:84,biology:86},
+  '002':{chinese:95,math:88,english:85,physics:92,politics:88,history:90,biology:82},
+  '003':{chinese:98,math:99,english:99,physics:98,politics:98,history:98,biology:98},
+  '004':{chinese:78,math:92,english:88,physics:95,politics:82,history:86,biology:90},
+  '005':{chinese:90,math:85,english:78,physics:88,politics:95,history:83,biology:87},
+  '006':{chinese:86,math:91,english:83,physics:89,politics:87,history:88,biology:84},
+  '007':{chinese:79,math:84,english:91,physics:82,politics:86,history:78,biology:88},
+  '008':{chinese:72,math:83,english:61,physics:80,politics:56,history:88,biology:88}
+};
+const SCHEDULE = [
+  ['班会','英语','语文','历史','语文'],
+  ['英语','语文','语文','英语','数学'],
+  ['道法','数学','数学','数学','英语'],
+  ['语文','体育','美术','体育','历史'],
+  ['物理','信息','道法','音乐','足球'],
+  ['数学','地理','英语','生物','劳动'],
+  ['体育','生物','足球','物理','地理']
+];
+const DEFAULT_MESSAGES = [
+  { user:'1', text:'欢迎来到八一班大家庭~', time:'09-01 08:00', isDefault:true },
+  { user:'测试', text:'good👍', time:'09-01 12:30', isDefault:true },
+  { user:'测试1', text:'人类有四种人生：撒种的人生、给种子浇水的人生、浇水的种子收获的人生、享用收获的人生', time:'09-02 09:00', isDefault:true }
+];
+const FALLBACK_QUOTES = [
+  '生活明朗，万物可爱 —— 佚名',
+  '把每一天都过得值得记住 —— 佚名',
+  '书山有路勤为径 —— 韩愈',
+  '不鸣则已，一鸣惊人 —— 史记',
+  '少年易老学难成，一寸光阴不可轻 —— 朱熹'
+];
+const AUDIOS = [
+  { src:'audio1.mp3', name:'吴一凡', icon:'😜' },
+  { src:'audio2.mp3', name:'中庆峰峰', icon:'🤕' },
+  { src:'audio3.mp3', name:'还在开发中哦', icon:'💀' }
+];
+
+let currentUser = null;
+let quoteIdx = 0, quoteLoading = false;
+let biliLoading = false;
+let msgCache = [];
+let chatBusy = false;
+let localAudio = null, localAudioIdx = -1;
+let onlineList = [];
+let pmTarget = null;
+let pmMessages = [];
+let heartbeatTimer = null;
+let musicList = [];
+let musicAudio = null;
+let musicIdx = -1;
+
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const nowStr = () => `${pad(new Date().getMonth()+1)}-${pad(new Date().getDate())} ${pad(new Date().getHours())}:${pad(new Date().getMinutes())}`;
+const b64 = s => { try { return btoa(unescape(encodeURIComponent(s))); } catch(e) { return ''; } };
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+let modalResolve = null;
+function ask(title, text, okText='确定') {
+  $('#modal-title').textContent = title;
+  $('#modal-text').textContent = text;
+  $('#modal-ok').textContent = okText;
+  const modal = $('#modal');
+  modal.hidden = false;
+  requestAnimationFrame(() => modal.classList.add('show'));
+  return new Promise(res => { modalResolve = res; });
+}
+function closeModal(val) {
+  const modal = $('#modal');
+  modal.classList.remove('show');
+  setTimeout(() => { modal.hidden = true; }, 180);
+  if (modalResolve) { modalResolve(val); modalResolve = null; }
+}
+$('#modal-ok').onclick = () => closeModal(true);
+$('#modal-cancel').onclick = () => closeModal(false);
+$('#modal').onclick = e => { if (e.target === $('#modal')) closeModal(false); };
+
+function showPage(id) {
+  if (id !== 'mystery-audio-page') {
+    stopMusic();
+    stopLocalAudio();
+  }
+  $$('.page').forEach(p => { p.classList.remove('active'); p.scrollTop = 0; });
+  const target = $('#' + id);
+  if (!target) return;
+  target.classList.add('active');
+  target.scrollTop = 0;
+  const isLogin = id === 'login-page';
+  $('#topbar').hidden = isLogin;
+  $('#bottom-quote').style.display = isLogin ? 'none' : 'flex';
+
+  if (id === 'message-page') loadMessages();
+  if (id === 'schedule-page') { loadWeather(); markToday(); }
+  if (id === 'pm-page') { loadOnline(); loadPmUsers(); }
+  if (id === 'mystery-audio-page') initMusicPage();
+}
+
+function renderHomeToday() {
+  const box = $('#home-today-list');
+  if (!box) return;
+  const day = new Date().getDay();
+  if (day < 1 || day > 5) {
+    box.innerHTML = '<span class="today-chip">周末休息</span>';
+    return;
+  }
+  const list = SCHEDULE.map(row => row[day - 1]).filter(Boolean);
+  box.innerHTML = list.map((c, i) => `<span class="today-chip">${i+1}.${esc(c)}</span>`).join('');
+}
+
+function updateTopbar() {
+  const name = currentUser ? (NAMES[currentUser] || '同学') : '同学';
+  $('#chip-name').textContent = name;
+  $('#user-info').textContent = '欢迎，' + name;
+  if (currentUser && GRADES[currentUser]) {
+    const c = calcTotal(GRADES[currentUser]);
+    const rows = rankRows();
+    const mine = rows.find(r => r.id === currentUser);
+    $('#home-total').textContent = c.total;
+    $('#home-rank').textContent = mine ? mine.rank : '-';
+  } else {
+    $('#home-total').textContent = '-';
+    $('#home-rank').textContent = '-';
+  }
+  renderHomeToday();
+}
+
+/* ---------- 账号：本地优先 + Worker 可选 ---------- */
+function fetchWithTimeout(url, opts = {}, ms = 2800) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+}
+async function api(path, opts = {}, ms = 2800) {
+  const res = await fetchWithTimeout(API + path, {
+    ...opts,
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) }
+  }, ms);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+function getLocalUsers() {
+  try { return JSON.parse(localStorage.getItem('b1_local_users') || '{}'); } catch(e) { return {}; }
+}
+function saveLocalUser(id, name, pwd) {
+  const all = getLocalUsers();
+  all[id] = { name, pwd: b64(pwd) };
+  try { localStorage.setItem('b1_local_users', JSON.stringify(all)); } catch(e) {}
+}
+
+$('#btn-register').onclick = () => {
+  const id = prompt('学号（3 位数字）');
+  if (!id) return;
+  if (!/^\d{3}$/.test(id)) return toast('学号应为 3 位数字');
+  if (USERS[id] || getLocalUsers()[id]) return toast('该学号已存在');
+  const name = prompt('姓名');
+  if (!name) return;
+  const pwd = prompt('设置密码');
+  if (!pwd) return;
+  saveLocalUser(id, name, pwd);
+  toast('注册成功（本机）');
+  // 后台尝试同步到 Worker，不阻塞
+  api('/api/register', { method:'POST', body: JSON.stringify({ id, name, password: pwd }) }, 2000).catch(() => {});
+};
+
+function togglePwd() {
+  const input = $('#login-password');
+  const show = input.type === 'password';
+  input.type = show ? 'text' : 'password';
+  $('#btn-pwd').textContent = show ? '🙈' : '👁';
+}
+$('#btn-pwd').onclick = togglePwd;
+$('#login-password').addEventListener('keyup', e => {
+  const on = typeof e.getModifierState === 'function' && e.getModifierState('CapsLock');
+  $('#caps-hint').classList.toggle('show', !!on);
+});
+
+function showLoginError(msg) {
+  const box = $('#login-error');
+  $('#login-error-text').textContent = msg;
+  box.classList.add('show');
+  box.classList.remove('shake');
+  void box.offsetWidth;
+  box.classList.add('shake');
+}
+
+$('#login-form').onsubmit = e => {
+  e.preventDefault();
+  const u = $('#login-username').value.trim();
+  const p = $('#login-password').value.trim();
+  if (!u) return showLoginError('请先输入学号');
+  if (!p) return showLoginError('请先输入密码');
+
+  const hash = b64(p);
+  const local = getLocalUsers();
+
+  // 1. 立即校验内置账号 / 本机注册账号，不等待网络
+  if (USERS[u] && USERS[u] === hash) {
+    return finishLogin(u, NAMES[u]);
+  }
+  if (local[u]) {
+    if (local[u].pwd !== hash) return showLoginError('密码错误');
+    return finishLogin(u, local[u].name || NAMES[u] || '同学');
+  }
+
+  // 2. 本机没有，再尝试 Worker（带超时）
+  showLoginError('正在验证…');
+  api('/api/login', { method:'POST', body: JSON.stringify({ id:u, password:p }) }, 2800)
+    .then(d => {
+      if (d && d.ok) finishLogin(u, d.name || NAMES[u] || '同学');
+      else showLoginError((d && d.error) || '学号或密码错误');
+    })
+    .catch(() => {
+      showLoginError('学号不存在，或后端无法连接');
+    });
+};
+
+function finishLogin(u, name) {
+  currentUser = u;
+  try { localStorage.setItem('loginUser', u); } catch(e) {}
+  $('#login-error').classList.remove('show');
+  $('#login-password').value = '';
+  updateTopbar();
+  startHeartbeat();
+  showPage('home-page');
+  toast('欢迎回来，' + (name || NAMES[u] || '同学'));
+}
+
+function logout() {
+  try { localStorage.removeItem('loginUser'); } catch(e) {}
+  currentUser = null;
+  pmTarget = null;
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = null;
+  stopMusic(); stopLocalAudio();
+  $('#login-username').value = '';
+  $('#login-password').value = '';
+  $('#login-error').classList.remove('show');
+  showPage('login-page');
+}
+
+/* ---------- 在线 / 私信 ---------- */
+function startHeartbeat() {
+  if (!currentUser) return;
+  const beat = () => api('/api/heartbeat', { method:'POST', body: JSON.stringify({ id:currentUser }) }, 2000).catch(() => {});
+  beat();
+  clearInterval(heartbeatTimer);
+  heartbeatTimer = setInterval(beat, 20000);
+}
+async function loadOnline() {
+  try {
+    const d = await api('/api/online', {}, 2200);
+    onlineList = (d && d.list) || [];
+    $('#online-count').textContent = onlineList.length;
+    return onlineList;
+  } catch(e) { $('#online-count').textContent = '0'; return []; }
+}
+async function loadPmUsers() {
+  await loadOnline();
+  const box = $('#pm-users');
+  const others = onlineList.filter(u => u.id !== currentUser);
+  if (!others.length) box.innerHTML = '<p class="tip">当前没有其他在线同学</p>';
+  else {
+    box.innerHTML = others.map(u => `<button class="pm-user${pmTarget===u.id?' active':''}" data-pm="${esc(u.id)}">
+      <span class="pm-avatar">${esc((u.name||u.id).slice(0,1))}</span>
+      <span>${esc(u.name||u.id)}</span>
+      <span class="on"></span>
+    </button>`).join('');
+    $$('#pm-users [data-pm]').forEach(btn => { btn.onclick = () => { pmTarget = btn.dataset.pm; loadPmUsers(); loadPmChat(); }; });
+  }
+  loadPmChat();
+}
+async function loadPmChat() {
+  const box = $('#pm-chat');
+  if (!pmTarget) { box.innerHTML = '<p class="tip">选择一位在线同学开始聊天</p>'; return; }
+  box.innerHTML = '<p class="tip">正在加载私信…</p>';
+  try {
+    const d = await api('/api/messages?id=' + encodeURIComponent(currentUser), {}, 2500);
+    pmMessages = (d && d.list) || [];
+    const list = pmMessages.filter(m =>
+      (m.from === currentUser && m.to === pmTarget) ||
+      (m.from === pmTarget && m.to === currentUser)
+    );
+    if (!list.length) { box.innerHTML = '<p class="tip">还没有私信，先打个招呼吧</p>'; return; }
+    box.innerHTML = list.map(m => {
+      const me = m.from === currentUser;
+      return `<div class="pm-bubble ${me?'me':'other'}">
+        <div>${esc(m.text)}</div>
+        <div class="pm-time">${new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</div>
+      </div>`;
+    }).join('');
+    box.scrollTop = box.scrollHeight;
+  } catch(e) { box.innerHTML = '<p class="tip">私信加载失败</p>'; }
+}
+async function sendPM() {
+  if (!pmTarget) return toast('先选择一位同学');
+  const input = $('#pm-input');
+  const text = input.value.trim();
+  if (!text) return;
+  try {
+    const d = await api('/api/send', { method:'POST', body: JSON.stringify({ from:currentUser, to:pmTarget, text }) }, 2800);
+    if (d.ok) { input.value = ''; loadPmChat(); }
+    else toast(d.error || '发送失败');
+  } catch(e) { toast('私信接口不可用'); }
+}
+$('#pm-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendPM(); });
+
+/* ---------- 成绩 / 排名 ---------- */
+function calcTotal(g) {
+  let total = 0, missing = 0;
+  KEYS.forEach(k => typeof g[k] === 'number' ? total += g[k] : missing++);
+  return { total, missing };
+}
+function rankRows() {
+  const rows = Object.keys(GRADES).map(id => {
+    const c = calcTotal(GRADES[id]);
+    return { id, name: NAMES[id] || '同学' + id, total: c.total, missing: c.missing };
+  }).sort((a,b) => b.total - a.total);
+  let last = null, lastRank = 0;
+  rows.forEach((r, i) => {
+    if (r.total === last) r.rank = lastRank;
+    else { r.rank = i + 1; lastRank = r.rank; last = r.total; }
+  });
+  return rows;
+}
+function clearGradeAndShow() {
+  $('#grade-result').style.display = 'none';
+  $('#grade-tbody').innerHTML = '';
+  $('#grade-search').value = '';
+}
+function searchGrade() {
+  const v = $('#grade-search').value.trim();
+  const target = v || currentUser;
+  if (!target) return toast('请先登录');
+  if (v && !/^\d{3}$/.test(v)) return toast('学号应为 3 位数字');
+  if (!GRADES[target]) return toast('未找到该学号的成绩');
+  const g = GRADES[target];
+  let html = '';
+  KEYS.forEach(k => { html += `<tr><td>${esc(SUBJECTS[k])}</td><td>${typeof g[k]==='number'?g[k]:'-'}</td></tr>`; });
+  const c = calcTotal(g);
+  html += `<tr class="total-row"><td>总分</td><td>${c.total}${c.missing?'（'+c.missing+' 科缺考）':''}</td></tr>`;
+  $('#grade-tbody').innerHTML = html;
+  $('#grade-result').style.display = 'block';
+}
+$('#grade-search').addEventListener('keydown', e => { if (e.key === 'Enter') searchGrade(); });
+
+function loadRank() {
+  const rows = rankRows();
+  $('#rank-list').innerHTML = rows.map(r => {
+    const me = r.id === currentUser;
+    return `<li class="rank-item${me?' me':''}">
+      <div class="rank-num">${r.rank}</div>
+      <div class="rank-name">${esc(r.name)}${me?'（我）':''}${r.missing?` <small>（${r.missing}科缺考）</small>`:''}</div>
+      <div class="rank-score">${r.total}</div>
+    </li>`;
+  }).join('');
+}
+
+/* ---------- B站 ---------- */
+function fmtNum(n) {
+  if (n == null || n === '') return '-';
+  n = Number(n); if (isNaN(n)) return '-';
+  if (n >= 1e8) return (n / 1e8).toFixed(1) + '亿';
+  if (n >= 1e4) return (n / 1e4).toFixed(1) + '万';
+  return String(n);
+}
+function fmtDuration(v) {
+  const raw = v && (v.duration ?? v.length ?? v.duration_text);
+  if (raw == null || raw === '') return '-';
+  if (typeof raw === 'string' && raw.includes(':')) return raw;
+  const n = Number(raw); if (isNaN(n)) return '-';
+  return `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,'0')}`;
+}
+async function loadBiliRank() {
+  if (biliLoading) return; biliLoading = true;
+  const box = $('#bili-list');
+  box.innerHTML = '<p class="tip"><span class="loading-dots"><i></i><i></i><i></i></span> 正在加载 B 站排行榜…</p>';
+  try {
+    const res = await fetchWithTimeout('https://cn.apihz.cn/api/bang/bilibili1.php?id=10024557&key=71525f29982c99449f24aa3a5d6998e7', {}, 6000);
+    const json = await res.json();
+    if (!json || json.code !== 200 || !Array.isArray(json.data) || !json.data.length) {
+      box.innerHTML = `<p class="tip">加载失败：${esc(json && json.msg || '接口异常')} <button class="btn" onclick="loadBiliRank()">重试</button></p>`;
+      return;
+    }
+    box.innerHTML = json.data.slice(0, 20).map((v, i) => {
+      const link = v.url || v.short_link_v2 || (v.bvid ? 'https://www.bilibili.com/video/' + v.bvid : '#');
+      const owner = v.name || (v.owner && v.owner.name) || '未知 UP';
+      const stat = v.stat || v;
+      return `<a class="message-item" style="display:flex;gap:12px;text-decoration:none;color:inherit" href="${esc(link)}" target="_blank" rel="noopener">
+        <div style="width:112px;height:70px;flex:none;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.08)">
+          <img loading="lazy" src="${esc(v.pic || '')}" style="width:100%;height:100%;object-fit:cover;display:block">
+        </div>
+        <div style="flex:1;min-width:0">
+          <div style="font-size:14px;font-weight:600;line-height:1.4">${i+1}. ${esc(v.title || '无标题')}</div>
+          <div style="margin-top:4px;font-size:11.5px;color:var(--ink3)">UP：${esc(owner)} · 时长 ${fmtDuration(v)}</div>
+          <div style="margin-top:2px;font-size:11.5px;color:var(--ink3)">播放 ${fmtNum(stat.view)} · 点赞 ${fmtNum(stat.like)} · 收藏 ${fmtNum(stat.favorite)} · 投币 ${fmtNum(stat.coin)}</div>
+        </div>
+      </a>`;
+    }).join('');
+  } catch(e) {
+    box.innerHTML = '<p class="tip">网络错误，请稍后重试 <button class="btn" onclick="loadBiliRank()">重试</button></p>';
+  } finally { biliLoading = false; }
+}
+
+/* ---------- 课表 / 天气 ---------- */
+function renderSchedule() {
+  const tbody = $('#schedule-body'); if (!tbody) return;
+  tbody.innerHTML = SCHEDULE.map((row, i) =>
+    `<tr><td class="period">${i+1}</td>` + row.map((s, d) => `<td data-day="${d+1}">${esc(s)}</td>`).join('') + '</tr>'
+  ).join('');
+}
+function markToday() {
+  const day = new Date().getDay();
+  $$('#schedule-page [data-day]').forEach(el => el.classList.remove('col-today'));
+  if (day >= 1 && day <= 5) $$(`#schedule-page [data-day="${day}"]`).forEach(el => el.classList.add('col-today'));
+}
+function loadWeather() {
+  const el = $('#weather-info'); if (!el) return;
+  fetchWithTimeout('https://api.open-meteo.com/v1/forecast?latitude=26.33&longitude=115.35&current_weather=true', {}, 5000)
+    .then(r => r.json()).then(d => {
+      const w = d.current_weather;
+      const map = {0:'晴',1:'少云',2:'多云',3:'阴',45:'雾',48:'霜雾',51:'毛毛雨',53:'小雨',55:'中雨',61:'小雨',63:'中雨',65:'大雨',71:'小雪',73:'中雪',75:'大雪',80:'阵雨',81:'强阵雨',82:'暴雨',95:'雷雨',96:'雷雨冰雹',99:'强雷雨冰雹'};
+      el.textContent = `📍 兴国天气：${map[w.weathercode] || '未知'}，当前温度 ${w.temperature}°C`;
+    }).catch(() => { el.textContent = '天气数据获取失败，请稍后再试'; });
+}
+
+/* ---------- 留言 ---------- */
+const JSONBIN_KEY = '$2a$10$TOrNmgSXmNnEApu3/Y5jt.GVkFxTSfmH8oF.AwXxN7V.dtpGn5U5W';
+const JSONBIN_BIN_ID = '6b1e615a75de94618d56ee56';
+async function getMessages() {
+  try {
+    const r = await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}/latest`, { headers: { 'X-Master-Key': JSONBIN_KEY } }, 5000);
+    const d = await r.json();
+    return (d.record && d.record.messages) ? d.record.messages : [];
+  } catch(e) { return []; }
+}
+async function saveMessages(msgs) {
+  try {
+    await fetchWithTimeout(`https://api.jsonbin.io/v3/b/${JSONBIN_BIN_ID}`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json', 'X-Master-Key': JSONBIN_KEY },
+      body: JSON.stringify({ messages: msgs })
+    }, 5000);
+    return true;
+  } catch(e) { return false; }
+}
+async function loadMessages() {
+  const list = $('#message-list');
+  const local = JSON.parse(localStorage.getItem('localMessages') || '[]');
+  if (msgCache.length || local.length) {
+    msgCache = [...msgCache, ...local.filter(m => !msgCache.some(x => x.time === m.time))];
+    renderMessages();
+  } else {
+    list.innerHTML = '<p class="tip"><span class="loading-dots"><i></i><i></i><i></i></span> 正在连接云端留言板…</p>';
+  }
+  try {
+    const cloud = await getMessages();
+    msgCache = [...cloud, ...local.filter(m => !cloud.some(x => x.time === m.time))];
+    renderMessages();
+  } catch(e) {
+    if (!msgCache.length) renderMessages();
+  }
+}
+function renderMessages() {
+  const list = $('#message-list');
+  const all = [...msgCache, ...DEFAULT_MESSAGES];
+  if (!all.length) { list.innerHTML = '<p class="tip">还没有留言，来说点什么吧</p>'; return; }
+  list.innerHTML = all.map(m => {
+    const mine = !m.isDefault && m.user === (NAMES[currentUser] || '');
+    return `<div class="message-item${m.isDefault ? ' fixed' : ''}">
+      <div class="msg-header"><span>${esc(m.user)}</span><span>${esc(m.time || '')}</span>
+        ${mine ? `<button class="del" onclick="deleteMessage('${esc(m.time)}')" aria-label="删除">🗑</button>` : ''}
+      </div>
+      <div class="msg-content">${esc(m.text)}</div>
+    </div>`;
+  }).join('');
+}
+async function sendMessage() {
+  const input = $('#msg-input');
+  const text = input.value.trim();
+  if (!text) return toast('先写点什么再发送吧');
+  const item = { user: NAMES[currentUser] || '同学' + currentUser, text, time: nowStr() };
+  const cloud = await getMessages();
+  const next = [item, ...cloud].slice(0, 50);
+  const ok = await saveMessages(next);
+  if (ok) { msgCache = next; input.value = ''; renderMessages(); toast('已发送'); }
+  else {
+    const local = JSON.parse(localStorage.getItem('localMessages') || '[]');
+    local.unshift(item); localStorage.setItem('localMessages', JSON.stringify(local.slice(0, 50)));
+    msgCache = [item, ...msgCache]; input.value = ''; renderMessages(); toast('云端不可用，已暂存本机');
+  }
+}
+async function deleteMessage(time) {
+  const ok = await ask('删除留言', '确定删除这条留言吗？', '删除'); if (!ok) return;
+  let cloud = await getMessages(); cloud = cloud.filter(m => m.time !== time); await saveMessages(cloud);
+  const local = JSON.parse(localStorage.getItem('localMessages') || '[]').filter(m => m.time !== time);
+  localStorage.setItem('localMessages', JSON.stringify(local));
+  msgCache = msgCache.filter(m => m.time !== time);
+  renderMessages(); toast('已删除');
+}
+
+/* ---------- 翻译/古诗/AI ---------- */
+function doTranslate() {
+  const input = $('#translate-input').value.trim(); const out = $('#translate-result');
+  if (!input) { out.textContent = '请先输入要翻译的内容'; return; }
+  out.textContent = '翻译中...';
+  fetchWithTimeout(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(input)}&langpair=zh-CN|en`, {}, 6000)
+    .then(r => r.json()).then(d => {
+      const t = d && d.responseData && d.responseData.translatedText;
+      out.textContent = (t && !t.includes('MYMEMORY WARNING')) ? t : '翻译失败或额度用完';
+    }).catch(() => { out.textContent = '网络错误，请稍后再试'; });
+}
+$('#translate-input').addEventListener('keydown', e => { if (e.key === 'Enter') doTranslate(); });
+
+function cleanPoetry(s) {
+  return String(s || '').replace(/<\/?p[^>]*>/gi,'\n').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]+>/g,'')
+    .replace(/&nbsp;/gi,' ').replace(/&amp;/gi,'&').replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
+    .replace(/&quot;/gi,'"').replace(/&#39;/gi,"'").replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+}
+function searchPoetry() {
+  const name = $('#poet-input').value.trim(); const out = $('#poet-result');
+  if (!name) { out.textContent = '请输入诗人名字'; return; }
+  out.textContent = '正在查询...';
+  fetchWithTimeout(`https://cn.apihz.cn/api/zici/poetry.php?id=10024557&key=71525f29982c99449f24aa3a5d6998e7&words=${encodeURIComponent(name)}&page=1`, {}, 6000)
+    .then(r => r.json()).then(d => {
+      if (d.code === 200 && Array.isArray(d.data) && d.data.length) {
+        out.innerHTML = d.data.map(p => `<div style="margin-bottom:14px;padding-bottom:10px;border-bottom:1px dashed rgba(255,255,255,.1)">
+          <div style="color:#81e6d9;font-weight:600;margin-bottom:4px">《${esc(p.name || '无题')}》</div>
+          <div style="color:rgba(255,255,255,.72);font-size:12px;margin-bottom:4px">[${esc(p.dynasty || '')}] ${esc(p.author || name)}</div>
+          <div style="white-space:pre-wrap;line-height:1.75">${esc(cleanPoetry(p.content))}</div>
+        </div>`).join('');
+      } else out.textContent = d.msg || '未找到相关古诗文';
+    }).catch(() => { out.textContent = '网络错误或接口调用失败'; });
+}
+$('#poet-input').addEventListener('keydown', e => { if (e.key === 'Enter') searchPoetry(); });
+
+function addBubble(role, text) {
+  const list = $('#ai-chat-list');
+  const div = document.createElement('div');
+  div.className = 'bubble ' + (role === 'mine' ? 'mine' : role === 'sys' ? 'sys' : 'bot');
+  if (role !== 'sys') { const who = document.createElement('div'); who.className = 'who'; who.textContent = role === 'mine' ? '我' : '星野'; div.appendChild(who); }
+  const body = document.createElement('div'); body.textContent = text; div.appendChild(body);
+  list.appendChild(div); list.scrollTop = list.scrollHeight; return div;
+}
+function sendAIMessage() {
+  if (chatBusy) return toast('星野还在想上一条…');
+  const input = $('#ai-input'); const text = input.value.trim(); if (!text) return;
+  input.value = ''; addBubble('mine', text);
+  const pending = addBubble('bot', '星野正在思考…'); chatBusy = true;
+  const prompt = `记住你的全名绝对是【小鸟游星野】，不能漏掉"小"字。请用慵懒、简短、带点幽默的语气回答（开头带上"呜嘿~"）：\n${text}`;
+  fetchWithTimeout(`http://43.142.181.174/api/ai/zpflash.php?id=10024591&key=da7665ecc630f27c5d8f72cbd7d2f664&words=${encodeURIComponent(prompt)}`, {}, 12000)
+    .then(r => r.json()).then(d => {
+      let reply = '';
+      if (d && typeof d.msg === 'string') reply = d.msg;
+      else if (d && typeof d.data === 'string') reply = d.data;
+      pending.querySelector('div:last-child').textContent = reply || '呜嘿~ 大叔没听清，再说一遍吧。';
+    }).catch(err => {
+      pending.querySelector('div:last-child').textContent = '呜嘿~ 接口断网了（' + err.message + '）';
+    }).finally(() => { chatBusy = false; });
+}
+$('#ai-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendAIMessage(); });
+
+/* ---------- 本地音频 ---------- */
+function renderAudios() {
+  $('#audio-panel').innerHTML = AUDIOS.map((a, i) =>
+    `<div class="audio-item" data-index="${i}">
+      <span class="audio-icon">${a.icon}</span>
+      <span class="audio-info"><span class="audio-name">${esc(a.name)}</span><span class="audio-status">未播放</span></span>
+      <span class="eq"><span></span><span></span><span></span><span></span></span>
+      <span class="ind">▶</span>
+    </div>`
+  ).join('');
+  $$('#audio-panel .audio-item').forEach((el, i) => { el.onclick = () => playLocalAudio(i); });
+}
+function playLocalAudio(i) {
+  stopMusic();
+  if (!localAudio) { localAudio = new Audio(); localAudio.onended = () => updateLocalAudioUI(-1); }
+  if (localAudioIdx === i && localAudio && !localAudio.paused) { localAudio.pause(); updateLocalAudioUI(i, false); return; }
+  if (localAudioIdx === i && localAudio && localAudio.paused) { localAudio.play().catch(() => toast('播放失败')); updateLocalAudioUI(i, true); return; }
+  localAudioIdx = i; localAudio.src = AUDIOS[i].src;
+  localAudio.play().then(() => updateLocalAudioUI(i, true)).catch(() => toast('音频加载失败'));
+}
+function updateLocalAudioUI(index, playing) {
+  $$('#audio-panel .audio-item').forEach((el, i) => {
+    const st = el.querySelector('.audio-status'); const ind = el.querySelector('.ind');
+    const on = i === index && playing;
+    el.classList.toggle('playing', on);
+    st.textContent = on ? '正在播放…' : (i === index ? '已暂停' : '未播放');
+    ind.textContent = on ? '⏸' : '▶';
+  });
+  if (index === -1) {
+    localAudioIdx = -1;
+    $$('#audio-panel .audio-item').forEach(el => {
+      el.classList.remove('playing'); el.querySelector('.audio-status').textContent = '未播放'; el.querySelector('.ind').textContent = '▶';
+    });
+  }
+}
+function stopLocalAudio() {
+  if (localAudio && !localAudio.paused) { localAudio.pause(); }
+  if (localAudioIdx !== -1) updateLocalAudioUI(localAudioIdx, false);
+  localAudioIdx = -1;
+}
+
+/* ---------- 音乐 ---------- */
+function initMusicPage() {
+  if (!$('#music-list').dataset.init) {
+    $('#music-list').dataset.init = '1';
+    $('#music-list').innerHTML = '<p class="tip">输入关键词，搜 QQ 音乐</p>';
+  }
+  renderAudios();
+}
+function toHttpsUrl(u) {
+  if (!u) return '';
+  u = String(u).trim();
+  if (u.startsWith('//')) return 'https:' + u;
+  if (u.startsWith('http://')) return u.replace('http://', 'https://');
+  return u;
+}
+function extractSongArray(json) {
+  if (!json) return [];
+  if (Array.isArray(json)) return json;
+  const d = json.data ?? json.result ?? json.songs ?? json.list;
+  if (Array.isArray(d)) return d;
+  if (d && typeof d === 'object') {
+    if (Array.isArray(d.list)) return d.list;
+    if (Array.isArray(d.songs)) return d.songs;
+    if (Array.isArray(d.data)) return d.data;
+  }
+  return [];
+}
+function normalizeSong(s) {
+  if (!s || typeof s !== 'object') return null;
+  const name = s.name || s.songname || s.title || s.song || '';
+  if (!name) return null;
+
+  let artist = s.artist || s.singer || s.author || '';
+  if (Array.isArray(artist)) artist = artist.map(a => typeof a === 'string' ? a : (a.name || '')).filter(Boolean).join('/');
+  if (artist && typeof artist === 'object') artist = artist.name || '';
+  if (!artist && Array.isArray(s.ar)) artist = s.ar.map(a => a.name).filter(Boolean).join('/');
+  if (!artist) artist = '未知歌手';
+
+  let pic = s.pic || s.cover || s.img || s.albumPic || (s.al && s.al.picUrl) || (s.album && s.album.picUrl) || '';
+  if (!pic && s.albummid) pic = `https://y.gtimg.cn/music/photo_new/T002R300x300M000${s.albummid}.jpg`;
+  pic = toHttpsUrl(pic);
+
+  let audio = s.url || s.src || s.play_url || s.playUrl || s.musicUrl || s.audio || '';
+  audio = toHttpsUrl(audio);
+
+  const mid = s.songmid || s.mid || s.id || (s.song && s.song.mid) || '';
+  return { name, artist, pic, audio, mid };
+}
+
+async function searchMusic() {
+  const kw = $('#music-input').value.trim();
+  if (!kw) return toast('请输入歌名或歌手');
+  const list = $('#music-list');
+  list.innerHTML = '<p class="tip"><span class="loading-dots"><i></i><i></i><i></i></span> 正在搜索…</p>';
+  try {
+    const url = `https://api.kxlove.top/qq/getSearchMusic?key=${encodeURIComponent(kw)}&limit=20&page=1`;
+    const res = await fetchWithTimeout(url, {}, 7000);
+    const text = await res.text();
+    let json;
+    try { json = JSON.parse(text); } catch(e) { throw new Error('接口返回非 JSON'); }
+    const raw = extractSongArray(json);
+    const songs = raw.map(normalizeSong).filter(Boolean);
+    if (!songs.length) {
+      list.innerHTML = '<p class="tip">没有找到相关歌曲，换个关键词试试</p>';
+      return;
+    }
+    musicList = songs;
+    list.innerHTML = songs.map((s, i) => {
+      const hasPic = !!s.pic;
+      return `<div class="music-item">
+        <div class="music-cover">
+          <span class="cover-fb">🎵</span>
+          ${hasPic ? `<img loading="lazy" src="${esc(s.pic)}" alt="" onerror="this.remove()">` : ''}
+        </div>
+        <div class="music-info">
+          <div class="music-name">${esc(s.name)}</div>
+          <div class="music-artist">${esc(s.artist)}</div>
+        </div>
+        <button class="music-play" data-play="${i}" aria-label="播放">▶</button>
+      </div>`;
+    }).join('');
+    $$('#music-list [data-play]').forEach(btn => {
+      btn.onclick = () => playMusic(Number(btn.dataset.play), btn);
+    });
+  } catch(e) {
+    list.innerHTML = `<p class="tip">搜索失败：${esc(e.message)} <button class="btn" onclick="searchMusic()">重试</button></p>`;
+  }
+}
+$('#music-input').addEventListener('keydown', e => { if (e.key === 'Enter') searchMusic(); });
+
+async function resolveAudioUrl(song) {
+  if (song.audio) return song.audio;
+  const mid = song.mid;
+  const candidates = [];
+  if (mid) {
+    candidates.push(`https://api.injahow.cn/meting/?server=tencent&type=url&id=${encodeURIComponent(mid)}`);
+    candidates.push(`https://api.qijieya.cn/meting/?server=tencent&type=url&id=${encodeURIComponent(mid)}`);
+    candidates.push(`https://api.kxlove.top/qq/getMusicUrl?key=${encodeURIComponent(mid)}`);
+    candidates.push(`https://api.kxlove.top/qq/getMusicUrl?id=${encodeURIComponent(mid)}`);
+  }
+  for (const u of candidates) {
+    try {
+      const r = await fetchWithTimeout(u, {}, 3000);
+      const t = await r.text();
+      if (!t) continue;
+      if (/^https?:\/\//i.test(t.trim())) return toHttpsUrl(t.trim());
+      try {
+        const j = JSON.parse(t);
+        const url = j.url || (j.data && (j.data.url || j.data.play_url)) || '';
+        if (url) return toHttpsUrl(url);
+      } catch(e) {}
+    } catch(e) {}
+  }
+  try {
+    const r = await fetchWithTimeout(`https://api.injahow.cn/meting/?server=tencent&type=search&id=${encodeURIComponent(song.name + ' ' + song.artist)}`, {}, 3500);
+    const j = await r.json();
+    const arr = Array.isArray(j) ? j : (j.data || j.list || []);
+    if (arr[0] && arr[0].url) return toHttpsUrl(arr[0].url);
+  } catch(e) {}
+  return '';
+}
+function updateMusicBtn(btn, playing, loading) {
+  if (!btn) return;
+  if (loading) { btn.textContent = '…'; return; }
+  btn.textContent = playing ? '⏸' : '▶';
+  btn.classList.toggle('playing', !!playing);
+}
+async function playMusic(i, btn) {
+  const song = musicList[i];
+  if (!song) return;
+  stopLocalAudio();
+  if (!musicAudio) {
+    musicAudio = new Audio();
+    musicAudio.onended = () => {
+      $$('#music-list .music-play').forEach(b => updateMusicBtn(b, false));
+      musicIdx = -1;
+    };
+  }
+  if (musicIdx === i && musicAudio && !musicAudio.paused) {
+    musicAudio.pause();
+    updateMusicBtn(btn, false);
+    return;
+  }
+  if (musicIdx === i && musicAudio && musicAudio.paused) {
+    musicAudio.play().then(() => updateMusicBtn(btn, true)).catch(() => toast('播放失败'));
+    return;
+  }
+  $$('#music-list .music-play').forEach(b => updateMusicBtn(b, false));
+  updateMusicBtn(btn, false, true);
+  let src = song.audio;
+  if (!src) {
+    src = await resolveAudioUrl(song);
+    if (src) song.audio = src;
+  }
+  if (!src) {
+    updateMusicBtn(btn, false);
+    return toast('该歌曲暂无可用音源（可能受版权限制）');
+  }
+  musicIdx = i;
+  musicAudio.src = src;
+  musicAudio.play().then(() => {
+    updateMusicBtn(btn, true);
+  }).catch(async () => {
+    if (song.mid) {
+      const retry = await resolveAudioUrl({ ...song, audio: '' });
+      if (retry && retry !== src) {
+        song.audio = retry;
+        musicAudio.src = retry;
+        musicAudio.play().then(() => updateMusicBtn(btn, true)).catch(() => {
+          updateMusicBtn(btn, false);
+          toast('音源无法播放');
+        });
+        return;
+      }
+    }
+    updateMusicBtn(btn, false);
+    toast('音源无法播放');
+  });
+}
+function stopMusic() {
+  if (musicAudio && !musicAudio.paused) musicAudio.pause();
+  $$('#music-list .music-play').forEach(b => updateMusicBtn(b, false));
+  musicIdx = -1;
+}
+
+/* ---------- 一言 ---------- */
+function fetchQuote(force) {
+  if (quoteLoading) return; quoteLoading = true;
+  const set = line => { ['login-quote','home-quote','bottom-quote-text'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = line; }); };
+  const fallback = () => { set(FALLBACK_QUOTES[quoteIdx % FALLBACK_QUOTES.length]); quoteIdx++; };
+  const url = force ? 'https://v1.hitokoto.cn/?timestamp=' + Date.now() : 'https://v1.hitokoto.cn/';
+  fetchWithTimeout(url, { cache: 'no-store' }, 4000).then(r => r.json())
+    .then(d => d && d.hitokoto ? set(`${d.hitokoto} —— ${d.from || '佚名'}`) : fallback())
+    .catch(fallback).finally(() => { quoteLoading = false; });
+}
+$('#btn-quote').onclick = () => { fetchQuote(true); toast('正在换一条一言'); };
+
+/* ---------- 初始化 ---------- */
+(function initApp() {
+  const video = $('#bg-video'), fallback = $('#bg-fallback');
+  if (video) {
+    video.addEventListener('playing', () => { video.style.opacity = '1'; });
+    video.addEventListener('error', () => { video.style.opacity = '0'; if (fallback) fallback.style.display = 'block'; });
+    video.muted = true; video.play().catch(() => { if (fallback) fallback.style.display = 'block'; });
+  }
+  fetchQuote();
+  renderSchedule();
+  renderHomeToday();
+  let saved = null;
+  try { saved = localStorage.getItem('loginUser'); } catch(e) {}
+  if (saved && (USERS[saved] || getLocalUsers()[saved])) {
+    currentUser = saved;
+    updateTopbar();
+    startHeartbeat();
+    showPage('home-page');
+  } else {
+    showPage('login-page');
+  }
+})();
+
+/* ---------- 左下角按钮：副按钮更容易滑出 ---------- */
+(function corner() {
+  const wrap = $('#cornerWrap'), btn = $('#cornerBtn'), subBtn = $('#subBtn'), tip = $('#cornerTip');
+  if (!wrap || !btn || !subBtn || !tip) return;
+  let clickCount = 0, autoCloseTimer = null;
+  function openSub() {
+    if (wrap.classList.contains('open')) return;
+    wrap.classList.add('open');
+    clearTimeout(autoCloseTimer);
+    autoCloseTimer = setTimeout(() => wrap.classList.remove('open'), 2500);
+    showTip('已弹出副按钮：点它切换背景');
+  }
+  function closeSub() { wrap.classList.remove('open'); clearTimeout(autoCloseTimer); }
+  function showTip(text) { tip.textContent = text; tip.classList.add('show'); clearTimeout(showTip._t); showTip._t = setTimeout(() => tip.classList.remove('show'), 1800); }
+  function addDrag(el, isMain) {
+    let dragging = false, sx = 0, sy = 0, dx = 0, dy = 0, moved = false;
+    function start(x, y) { dragging = true; moved = false; sx = x; sy = y; dx = dy = 0; el.classList.add('dragging'); }
+    function move(x, y, ev) {
+      if (!dragging) return;
+      dx = x - sx; dy = y - sy;
+      if (Math.abs(dx) > 5 || Math.abs(dy) > 5) moved = true;
+      // 降低弹出阈值：向上拖 14px 立即弹出
+      if (isMain && dy < -14 && Math.abs(dx) < 70) {
+        openSub();
+      }
+      const MAX = isMain ? 26 : 20;
+      const dist = Math.hypot(dx, dy);
+      const k = dist > 0 ? Math.min(dist, MAX) / dist : 0;
+      const px = dx * k, py = dy * k;
+      const strength = Math.min(1, dist / MAX);
+      const angle = Math.atan2(py, px);
+      const scaleX = 1 + 0.12 * strength + 0.08 * Math.abs(Math.cos(angle)) * strength;
+      const scaleY = 1 + 0.12 * strength + 0.08 * Math.abs(Math.sin(angle)) * strength;
+      el.style.transform = `translate(${px*.28}px,${py*.28}px) rotate(${angle}rad) scale(${scaleX},${scaleY}) rotate(${-angle}rad)`;
+      if (ev && ev.cancelable) ev.preventDefault();
+    }
+    function end() {
+      if (!dragging) return;
+      dragging = false;
+      el.classList.remove('dragging');
+      el.style.transition = 'transform .5s cubic-bezier(.34,1.56,.64,1)';
+      el.style.transform = '';
+      if (isMain && dy < -14 && Math.abs(dx) < 70) {
+        openSub();
+      }
+      if (moved) { const stop = e => { e.stopPropagation(); e.preventDefault(); }; el.addEventListener('click', stop, { once: true, capture: true }); }
+    }
+    el.addEventListener('touchstart', e => start(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+    el.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+    el.addEventListener('touchend', end); el.addEventListener('touchcancel', end);
+    el.addEventListener('mousedown', e => start(e.clientX, e.clientY));
+    window.addEventListener('mousemove', e => move(e.clientX, e.clientY, e));
+    window.addEventListener('mouseup', end);
+  }
+  addDrag(btn, true); addDrag(subBtn, false);
+  btn.addEventListener('click', () => {
+    closeSub();
+    clickCount++;
+    if (clickCount < 5) showTip(`再点 ${5 - clickCount} 次有惊喜；按住向上滑可出副按钮`);
+    else { clickCount = 0; showTip('给木给木😋'); }
+  });
+  subBtn.addEventListener('click', e => {
+    e.stopPropagation();
+    const video = $('#bg-video');
+    if (video) {
+      const list = ['kgm.mp4', '视频1.mp4', '视频2.mp4'];
+      const cur = list.indexOf(video.src.split('/').pop());
+      video.src = list[(cur + 1) % list.length]; video.load(); video.play().catch(() => {});
+    }
+    closeSub(); showTip('已切换背景');
+  });
+  document.addEventListener('click', e => { if (!wrap.contains(e.target)) closeSub(); });
+})();
+</script>
+</body>
+</html>
